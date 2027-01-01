@@ -10,6 +10,14 @@ on:
         description: "Teks hook di bawah"
         required: false
         default: "Link di bio"
+      gambar:
+        description: "Nama file gambar di folder input"
+        required: false
+        default: "sampul.jpg"
+      audio:
+        description: "Nama file audio di folder input (kosongkan bila tanpa audio)"
+        required: false
+        default: "narasi.mp3"
 jobs:
   buat-video:
     runs-on: ubuntu-latest
@@ -20,8 +28,8 @@ jobs:
       - name: Buat video
         run: |
           AUDIO=""
-          if [ -f input/narasi.mp3 ]; then AUDIO="--audio input/narasi.mp3"; fi
-          python3 buat_video.py --gambar input/sampul.jpg --judul "${{ inputs.judul }}" --teks "${{ inputs.teks }}" $AUDIO --keluar output/video-promo.mp4
+          if [ -n "${{ inputs.audio }}" ] && [ -f "input/${{ inputs.audio }}" ]; then AUDIO="--audio input/${{ inputs.audio }}"; fi
+          python3 buat_video.py --gambar "input/${{ inputs.gambar }}" --judul "${{ inputs.judul }}" --teks "${{ inputs.teks }}" $AUDIO --keluar output/video-promo.mp4
       - name: Unggah hasil
         uses: actions/upload-artifact@v4
         with:
