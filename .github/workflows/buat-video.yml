@@ -1,0 +1,29 @@
+name: Buat Video Promo
+on:
+  workflow_dispatch:
+    inputs:
+      judul:
+        description: "Judul besar"
+        required: false
+        default: "Judul Promo"
+      teks:
+        description: "Teks hook di bawah"
+        required: false
+        default: "Link di bio"
+jobs:
+  buat-video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pasang FFmpeg dan font
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Buat video
+        run: |
+          AUDIO=""
+          if [ -f input/narasi.mp3 ]; then AUDIO="--audio input/narasi.mp3"; fi
+          python3 buat_video.py --gambar input/sampul.jpg --judul "${{ inputs.judul }}" --teks "${{ inputs.teks }}" $AUDIO --keluar output/video-promo.mp4
+      - name: Unggah hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-promo
+          path: output/video-promo.mp4
